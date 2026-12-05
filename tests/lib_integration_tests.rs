@@ -2230,3 +2230,30 @@ fn assert_that_regexp_matches_test_cases(expected_output: &str, test_cases: Vec<
         );
     }
 }
+
+mod empty_test_cases {
+    use super::*;
+
+    #[rstest(test_cases,
+        case(vec!["", "a"]),
+        case(vec!["", "aa"]),
+        case(vec!["a", "", "aa"]),
+        case(vec!["", "aa", "bb"]),
+        case(vec!["", "ab", "abc"]),
+        case(vec!["x", "", "y"]),
+        case(vec!["", "", "a"]),
+        case(vec!["", "a", "ab", "abc"]),
+    )]
+    fn generated_regexp_matches_empty_test_case(test_cases: Vec<&str>) {
+        let regexp = RegExpBuilder::from(&test_cases).build();
+        let regex = Regex::new(&regexp).unwrap();
+        for test_case in &test_cases {
+            assert!(
+                regex.is_match(test_case),
+                "expression '{}' does not match test case {:?}",
+                regexp,
+                test_case
+            );
+        }
+    }
+}
