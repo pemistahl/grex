@@ -241,6 +241,12 @@ impl<'a> Dfa<'a> {
                 if self.initial_state == *old_state {
                     new_initial_state = Some(new_state);
                 }
+                // A final state without incoming edges (e.g. the initial state
+                // when the empty string is a test case) is only reachable via
+                // its equivalence class, not via edge targets.
+                if self.final_state_indices.contains(&old_state.index()) {
+                    final_state_indices.insert(new_state.index());
+                }
                 state_mappings.insert(*old_state, new_state);
             }
         }
@@ -259,10 +265,6 @@ impl<'a> Dfa<'a> {
                 let new_target_state = state_mappings.get(&old_target_state).unwrap();
 
                 graph.add_edge(*new_source_state, *new_target_state, grapheme.clone());
-
-                if self.final_state_indices.contains(&old_target_state.index()) {
-                    final_state_indices.insert(new_target_state.index());
-                }
             }
         }
         self.initial_state = new_initial_state.unwrap();
